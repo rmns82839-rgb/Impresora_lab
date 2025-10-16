@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Generador de Etiquetas ZPL</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; max-width: 800px; margin: auto; }
+        textarea { width: 100%; height: 300px; margin-top: 10px; border: 1px solid #ccc; padding: 10px; box-sizing: border-box; }
+        #output { border: 1px dashed #007bff; padding: 15px; background: #f8faff; white-space: pre-wrap; margin-top: 10px; }
+        button { background-color: #007bff; color: white; padding: 10px 15px; border: none; cursor: pointer; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <h1>Generador de Etiquetas de Muestras 🧪</h1>
+    
+    <label for="csvFile">Cargar archivo CSV (Clientes FSFB serán filtrados):</label><br>
+    <input type="file" id="csvFile" accept=".csv">
+    <p>💡 **Persistencia:** Si ya cargaste un archivo, la aplicación lo cargará automáticamente al iniciar.</p>
+
+    <button onclick="enviarZPL()">Simular Impresión ZPL</button>
+
+    <h2>Resultado de Agrupación y Resumen</h2>
+    <pre id="output">Carga un archivo para ver la lista de tubos agrupados por paciente.</pre>
+
+    <h2>Código ZPL Generado (Simulación)</h2>
+    <textarea id="zplOutput" readonly placeholder="El código ZPL final para la impresora aparecerá aquí."></textarea>
+
+    <script>
+        function enviarZPL() {
+            const zplCode = document.getElementById('zplOutput').value;
+
+            if (zplCode.trim() === '') {
+                alert('Primero genera el código ZPL cargando un archivo CSV.');
+                return;
+            }
+
+            const url = 'http://localhost:9100'; 
+            const printerName = 'Zebra ZD230-203dpi ZPL'; 
+            
+            const request = new XMLHttpRequest();
+            request.open('POST', url, true); 
+
+            request.onload = function () {
+                if (request.status === 200) {
+                    alert("✅ ¡Impresión enviada a la Zebra ZD230!");
+                } else {
+                    alert("❌ ERROR: No se pudo conectar a Zebra Browser Print. Asegúrese de que esté instalado y ejecutándose.");
+                }
+            };
+
+            request.onerror = function() {
+                alert("❌ ERROR: La conexión con Browser Print falló. ¿Está activo el servicio?");
+            };
+
+            const printData = JSON.stringify({
+                "device": { "name": printerName },
+                "data": zplCode
+            });
+
+            request.setRequestHeader('Content-Type', 'application/json');
+            request.send(printData);
+        }
+    </script>
+    
+    <script src="app.js"></script>
+</body>
+</html>
